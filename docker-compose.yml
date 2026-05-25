@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: aiventory_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpassword}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-aiventory_db}
+      MYSQL_USER: ${MYSQL_USER:-aiventory_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-aiventory_pass}
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./backend
+    container_name: aiventory_backend
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      FLASK_ENV: development
+      DATABASE_URL: mysql+pymysql://aiventory_user:aiventory_pass@db:3306/aiventory_db
+    ports:
+      - "5000:5000"
+    depends_on:
+      db:
+        condition: service_healthy
+    command: python run.py
+
+volumes:
+  db_data:

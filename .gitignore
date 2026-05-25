@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Env & secrets
+.env
+backend/.env
+*.local
+.cursor/mcp.json
+
+# MCP (use mcp.json.example; set STITCH_API_KEY in env)
+
+# Node
+frontend/node_modules/
+frontend/dist/
+
+# IDE & OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Logs & DB
+*.log
+*.sqlite
+*.db
+
+# Alembic
+backend/migrations/versions/__pycache__/
