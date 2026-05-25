@@ -34,6 +34,40 @@ def login():
     }), 200
 
 
+@auth_bp.route('/auth/signup', methods=['POST'])
+def signup():
+    """Public user signup."""
+    data = request.get_json()
+    if not data:
+        return jsonify({'error': 'Invalid JSON'}), 400
+    required = ['name', 'email', 'password']
+    missing = [f for f in required if f not in data]
+    if missing:
+        return jsonify({'error': f'Missing fields: {missing}'}), 400
+
+    role = data.get('role', 'staff')
+    if role not in ('admin', 'staff'):
+        return jsonify({'error': 'role must be admin or staff'}), 400
+
+    if User.query.filter_by(email=data['email']).first():
+        return jsonify({'error': 'Email already registered'}), 409
+
+    try:
+        user = User(
+            name=data['name'],
+            email=data['email'],
+            password_hash=generate_password_hash(data['password']),
+            role=role,
+            is_active=True,
+        )
+        db.session.add(user)
+        db.session.commit()
+        return jsonify({'message': 'Registration successful', 'id': user.user_id}), 201
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), 400
+
+
 @auth_bp.route('/auth/register', methods=['POST'])
 @admin_required
 def register():
